@@ -42,7 +42,7 @@ jobs:
         id: pack
         run: |
           npm pack --silent
-          echo "tarball=$(ls vfq-dxp-ui-*.tgz | head -n 1)" >> "$GITHUB_OUTPUT"
+          echo "tarball=$(ls *.tgz | head -n 1)" >> "$GITHUB_OUTPUT"
 
       - name: GitHub release with the tarball
         run: gh release create "${GITHUB_REF_NAME}" "${{ steps.pack.outputs.tarball }}" --title "${GITHUB_REF_NAME}" --generate-notes
