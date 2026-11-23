@@ -52,7 +52,7 @@ jobs:
         id: pack
         run: |
           npm pack --silent
-          echo "tarball=$(ls vfq-dxp-ui-*.tgz | head -n 1)" >> "$GITHUB_OUTPUT"
+          echo "tarball=$(ls *.tgz | head -n 1)" >> "$GITHUB_OUTPUT"
 
       # The tarball an application installs with `npm run lib:install -- <tarball or URL>`.
       - name: Upload the tarball
