@@ -1,5 +1,5 @@
 {
-  "name": "@vfq-it-stack/dxp-ui",
+  "name": "@vfq/dxp-ui",
   "version": "0.1.2",
   "description": "The DXP UI library: the Vodafone Qatar DXP design system (React + Tailwind + Radix, shadcn/ui based).",
   "license": "UNLICENSED",
