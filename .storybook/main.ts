@@ -1,4 +1,4 @@
-// Storybook for the DXP UI library (@vfq/dxp-ui): the component catalogue and design-system reference.
+// Storybook for the DXP UI library (@vfq-it-stack/dxp-ui): the component catalogue and design-system reference.
 //
 // A separate tool chain - `npm run storybook` / `npm run build-storybook` - that takes no part in the package build (`vite build`, `tsc -p tsconfig.build.json`).
 // It consumes the library's own source (src/), its tokens and styles (src/styles), nothing is copied. Application-specific components live in the

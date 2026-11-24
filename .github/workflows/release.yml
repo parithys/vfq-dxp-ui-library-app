@@ -16,8 +16,6 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +27,8 @@ jobs:
           scope: '@vfq-it-stack'
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: The tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
@@ -49,9 +49,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      # Publish to GitHub Packages (using GITHUB_TOKEN automatically provided by Actions)
+      # Publish to GitHub Packages (GITHUB_TOKEN has packages:write from job permissions)
       - name: Publish to GitHub Packages
         run: npm publish "${{ steps.pack.outputs.tarball }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Optional: tell the application repository (set the repository variable DXP_APP_REPO = owner/prototype and the secret DXP_APP_DISPATCH_TOKEN).
       - name: Notify the application repository

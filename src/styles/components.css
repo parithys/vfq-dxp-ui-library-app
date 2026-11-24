@@ -1,4 +1,4 @@
-/* @vfq/dxp-ui - the semantic component classes of the design system (@layer components). Source for Tailwind consumers; dist/styles.css has it compiled. */
+/* @vfq-it-stack/dxp-ui - the semantic component classes of the design system (@layer components). Source for Tailwind consumers; dist/styles.css has it compiled. */
 /* The semantic UI layer: one class per reusable UI component, its variants, sizes and states, written once on top of the design tokens.
  *
  *   .component            the component          .btn  .card  .badge  .tab  .form-control  .modal-dialog

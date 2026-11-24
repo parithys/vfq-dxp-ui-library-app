@@ -1,4 +1,4 @@
-// @vfq/dxp-ui - the single entry: every component, hook, utility and icon of the library.
+// @vfq-it-stack/dxp-ui - the single entry: every component, hook, utility and icon of the library.
 export * from './components/ui/button';
 export * from './components/ui/card';
 export * from './components/ui/checkbox';

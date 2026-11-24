@@ -1,4 +1,4 @@
-/* @vfq/dxp-ui - the Tailwind preset: the design tokens, the theme mapping (colours, radii, fonts...), the dark variant and the global base styles.
+/* @vfq-it-stack/dxp-ui - the Tailwind preset: the design tokens, the theme mapping (colours, radii, fonts...), the dark variant and the global base styles.
  * Use it after `@import "tailwindcss";` in the consuming application's stylesheet. */
 @import "tw-animate-css";
 @import "./tokens.css";
