@@ -177,7 +177,7 @@
   "tooltip.css": {
     "kind": "style",
     "story": "Primitives/Tooltip",
-    "note": "Tooltip look; imported by styles.css (and @vfq/dxp-ui/tooltip.css)."
+    "note": "Tooltip look; imported by styles.css (and @vfq-it-stack/dxp-ui/tooltip.css)."
   },
   "tooltipGroup.ts": {
     "kind": "helper",

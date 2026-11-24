@@ -57,7 +57,7 @@ test('every story file uses autodocs (a `component` in its meta, no `autodocs: f
     // Foundations pages may show tokens and classes with no component; every other page documents a component (autodocs builds its page from `component`).
     if (!f.startsWith('stories/foundations/') && !COMPOSITE.includes(f) && !/\n\s*component:/.test(text)) problems.push(`${f}: meta has no \`component\``);
     if (/tags:\s*\[[^\]]*'!autodocs'/.test(text)) problems.push(`${f}: opts out of autodocs`);
-    if (/from '(\.\.\/)+prototype|from '@\/|from '@vfq\/dxp-ui'|from 'next\//.test(text)) problems.push(`${f}: imports the application or the package itself`);
+    if (/from '(\.\.\/)+prototype|from '@\/|from '@vfq-it-stack\/dxp-ui'|from 'next\//.test(text)) problems.push(`${f}: imports the application or the package itself`);
     if (/console\.log/.test(text)) problems.push(`${f}: console.log`);
     if (/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\(/.test(text.replace(/href=['"]#[^'"]*['"]/g, ''))) problems.push(`${f}: literal colour`);
     if (/@storybook\/react['"]/.test(text)) problems.push(`${f}: import from @storybook/react-vite instead`);

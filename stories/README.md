@@ -1,4 +1,4 @@
-# @vfq/dxp-ui - Storybook
+# @vfq-it-stack/dxp-ui - Storybook
 
 The component catalogue and design-system reference for the **DXP UI library**. It is standalone (its own tool chain) and derived from the library: every
 story imports the component from `src/`, and the preview loads the library's own CSS (`src/styles`: preset, components, tooltip pack) exactly as a consuming

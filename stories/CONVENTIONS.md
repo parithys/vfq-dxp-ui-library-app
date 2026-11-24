@@ -3,7 +3,7 @@
 Storybook is the catalogue of the library's own components. These rules keep it that way.
 
 ## Single source of truth
-- A story **imports the production component** from the library's sources (`../../src`, the package barrel). It never copies, re-styles or re-implements one, and never imports the prototype or `@vfq/dxp-ui` itself.
+- A story **imports the production component** from the library's sources (`../../src`, the package barrel). It never copies, re-styles or re-implements one, and never imports the prototype or `@vfq-it-stack/dxp-ui` itself.
 - No Storybook-only CSS (`tests/storybookConfig.test.mjs` fails on a CSS file under `stories/` or a `<style>`). Use the library's semantic classes (`stack`, `cluster`, `caption-muted`, `title`, `notice-*` ...) only for **layout around** specimens (`_shared/layout.tsx`). No hex colours; a literal inside `style` is allowed only for a demo container width.
 - Never change a component, its props or its behaviour to make a story work. If a component cannot be rendered in isolation, say so in the story's docs.
 - Do not invent variants or props: a control or story exists only for something the component supports.
