@@ -82,6 +82,42 @@ npm run build-storybook
 5. Add a test in `tests/` when it carries a rule.
 6. `npm run typecheck && npm run lint && npm test && npm run build && npm run build-storybook`.
 
+### Add a shadcn/ui component
+
+The library follows the standard shadcn/ui setup: `components.json` (Tailwind v4, `new-york`, no RSC), the `@/*` → `src/*` path in `tsconfig.json`, and the components in `src/components/ui/` with `cn` from `src/lib/utils.ts`. To add a stock component:
+
+```bash
+npm run ui:add -- tooltip        # npx shadcn@latest add tooltip, then the library fix-ups below
+```
+
+`ui:add` rewrites the generated `@/...` imports to relative ones (the published package must never contain an `@/` import, because the emitted `.d.ts` files are not rewritten; a test fails the suite if one is left in `src/`). It also warns about stock colour names this app does not map as shadcn means them: `primary`, `secondary`, `accent`, `muted`, `chart-*`, `sidebar-*`. In the app, `accent` is the brand red and `muted` is the muted text colour, and a mapped `secondary` once overrode `.text-secondary`, so the theme in `src/styles/preset.css` deliberately maps neither (shadcn's hover surfaces are `ui-accent` / `ui-muted`). Restyle the new component with the app's semantic classes (`src/styles/components.css`), as `Button` does, then follow "Add a component" above (export, story, `primitivesMap.json`, checks).
+
+Never pass `--overwrite` (`ui:add` refuses it): the committed components are themed to the app. A package the new component imports must be in `dependencies` (shadcn puts it there), because `vite.config.ts` bundles anything that is not. Storybook resolves `@/` too, so a freshly generated file can be previewed before it is converted; `vite.config.ts` has no alias on purpose, so an unconverted import fails the build instead of shipping.
+
+### Live-edit a component inside an application
+
+The library is the single source of truth for reusable UI and its Storybook; an application keeps none. To see a change in the application as you make it:
+
+```bash
+npm run dev:app                  # watches src/, rebuilds, copies dist into ../prototype/node_modules/dxp-ui/dist
+npm run dev:app -- ../other-app  # another application (or DXP_APP=../other-app)
+npm run dev:app -- --once        # one build and copy
+```
+
+Run the application's own dev server as usual. The script copies (it never links), so the application keeps one copy of React. Before pushing, install the real tarball in the application (below) and run its checks, as CI does.
+
+### Promote a component from an application
+
+A reusable component should be started here. If one was written in an application first:
+
+1. `git mv` it into `src/components/primitives/` (helpers into `src/lib/` or `src/hooks/`). Replace every application import (store, router, mock data, business wording) with a prop, a callback or a provider (`LinkProvider` is the pattern for links).
+2. Move the classes it uses from the application's CSS into `src/styles/components.css` as single semantic rules, and its tokens into `src/styles/tokens.css`. Do not copy long utility strings: the class budget and the duplicate-class test reject them.
+3. Export it from `src/index.ts`, add a story under `stories/` and an entry in `stories/foundations/primitivesMap.json`.
+4. Move the assertions that read its source into a library test (`tests/movedComponents.test.mjs`); the application can no longer read it.
+5. Release (below), install in the application, rewrite its imports to the package, delete its copy.
+
+A component that is keyed to one product's data (a line-type tag, an ID-document upload) is a business component and stays in the application.
+
 ### Use a local build in an application before publishing
 
 Avoid a plain `npm link` / `file:` symlink: the library's own `react` copy makes React resolve twice. Install the packed tarball instead:
@@ -95,13 +131,15 @@ If you do link it, alias `react` and `react-dom` to the application's copy (bund
 
 ## Versioning and release
 
-Semantic versioning. Update `CHANGELOG.md`, then:
+Semantic versioning. Releases are published to GitHub Packages (`@vfq-it-stack/dxp-ui`) by the `Release` workflow when a `v<version>` tag is pushed. Update `CHANGELOG.md`, then:
 
 ```bash
-npm version <patch|minor|major>
-npm run build && npm run typecheck && npm run lint && npm test && npm run build-storybook
-npm pack                  # inspect the tarball
-npm publish --access restricted   # to the @vfq-it-stack scope
+npm run typecheck && npx oxlint --deny-warnings && npm test && npm run build && npm run build-storybook
+git add -A && git commit -m "Release <version>"
+npm version <patch|minor|major>                              # bumps package.json and creates the tag v<version>
+git push origin main --follow-tags                           # the tag triggers .github/workflows/release.yml
 ```
+
+If `package.json` already holds the new version, create the tag by hand instead: `git tag v<version> && git push origin main v<version>`. The workflow refuses to publish when the tag and `package.json` disagree.
 
 A removed or renamed export, a removed prop or a changed semantic class name is a breaking change (major).

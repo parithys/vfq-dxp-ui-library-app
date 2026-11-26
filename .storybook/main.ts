@@ -30,7 +30,9 @@ const config: StorybookConfig = {
       // Tailwind v4 through its Vite plugin. The React plugin is NOT added: @storybook/react-vite already includes it (a second copy blanks the preview).
       plugins: [tailwindcss()],
       css: { postcss: { plugins: [] } },
-      resolve: { dedupe: ['react', 'react-dom'] },
+      // `@/` is the shadcn CLI's import alias (components.json, tsconfig `paths`): a freshly generated component previews here before `npm run ui:add`
+      // rewrites it to relative imports. It is deliberately NOT in vite.config.ts - the published package never contains an `@/` import.
+      resolve: { dedupe: ['react', 'react-dom'], alias: [{ find: /^@\//, replacement: `${fileURLToPath(new URL('../src', import.meta.url))}/` }] },
       define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'development') },
       optimizeDeps: { include: ['react', 'react-dom', 'radix-ui', 'lucide-react', 'class-variance-authority', 'clsx', 'tailwind-merge'] },
     });
