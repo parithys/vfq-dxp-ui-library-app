@@ -4,6 +4,14 @@ All notable changes to `@vfq-it-stack/dxp-ui` are recorded here. The format foll
 
 ## [Unreleased]
 
+### Added
+- `THUMBS_UP` icon (actions), for an Interested / like control, and `QR_CODE` (objects), for a QR scan control.
+- `DateInput` `hideOutOfRange`: leaves days outside `min` / `max` out of the calendar (blank cells; the month arrows stop at the range) instead of showing them switched off.
+- `WizardStep.addonsTray` accepts `'plan'`, for a home plan's add-ons.
+
+### Changed
+- `CustomerViewButton` no longer shows the "Visible to customer" tag while sharing (the `tag-warm` class is removed); the button reads "Showing to customer" and the container outline marks the shared content.
+
 ## [0.1.3] - 2026-11-26
 
 ### Added

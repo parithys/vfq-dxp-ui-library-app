@@ -30,6 +30,8 @@ export interface DateInputProps extends Omit<InputProps, 'value' | 'onChange' | 
   max?: string;
   /** Dates the calendar switches off (and a typed one is refused) inside the range, given as the field stores them, e.g. weekends or holidays. */
   isDateDisabled?: (date: string) => boolean;
+  /** Leave the days outside min / max out of the calendar altogether (blank cells, and the month arrows stop at the range) instead of showing them switched off: for a booking date, where a past day is never shown. Default: shown, disabled. */
+  hideOutOfRange?: boolean;
   /** Whether a filled, editable field offers a clear button. Default: yes unless the field is required (a required date is replaced, not emptied). */
   clearable?: boolean;
 }
@@ -46,7 +48,7 @@ const sameDay = (a: YmdParts, b?: YmdParts) => Boolean(b) && compareYmd(a, b as 
 const label = (d: YmdParts) => `${d.d} ${MONTH_NAMES[d.m - 1]} ${d.y}`;
 
 /** The month grid under the field: month and year choosers, the days (arrow keys move by day and week, Page Up / Down by month), and the days outside the range switched off. */
-function Calendar({ selected, min, max, isDisabled, onPick, onClose }: { selected?: YmdParts; min?: YmdParts; max?: YmdParts; isDisabled?: (d: YmdParts) => boolean; onPick: (d: YmdParts) => void; onClose: () => void }) {
+function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onClose }: { selected?: YmdParts; min?: YmdParts; max?: YmdParts; isDisabled?: (d: YmdParts) => boolean; hideOutOfRange?: boolean; onPick: (d: YmdParts) => void; onClose: () => void }) {
   const today = todayParts();
   // Below the field when the calendar fits there, else above it (else the roomier side): measured against what can be seen - the viewport, a
   // scrolling container or drawer that clips it, and the action bar fixed over the bottom of the page. Decided before the first paint, so it
@@ -75,7 +77,11 @@ function Calendar({ selected, min, max, isDisabled, onPick, onClose }: { selecte
     if (moved.current) dayRefs.current.get(keyOf(focus))?.focus();
   }, [focus]);
 
+  // With the out-of-range days hidden, the calendar never moves to a month wholly outside the range.
+  const monthKey = (d: YmdParts) => d.y * 12 + d.m;
+  const monthOutside = (d: YmdParts) => Boolean(hideOutOfRange && ((min && monthKey(d) < monthKey(min)) || (max && monthKey(d) > monthKey(max))));
   const go = (next: YmdParts) => {
+    if (monthOutside(next)) return;
     moved.current = true;
     setFocus(next);
   };
@@ -105,14 +111,14 @@ function Calendar({ selected, min, max, isDisabled, onPick, onClose }: { selecte
   return (
     <div ref={panel} className={`date-panel ${side === 'above' ? 'date-panel-above' : ''}`} data-side={side} role="dialog" aria-label="Choose date" onKeyDown={onKey}>
       <div className="row-between gap-1 mb-2">
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous month" onClick={() => go(addMonths(focus, -1))}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous month" disabled={monthOutside(addMonths(focus, -1))} onClick={() => go(addMonths(focus, -1))}>
           <Icon path={CHEVRON_LEFT} className="size-4" />
         </Button>
         <div className="row gap-1">
           <Select aria-label="Month" options={MONTH_NAMES.map((n, i) => ({ value: String(i + 1), label: n }))} value={String(focus.m)} onChange={(e) => go({ ...focus, d: 1, m: Number(e.target.value) })} />
           <Select aria-label="Year" options={years.map((y) => ({ value: y, label: y }))} value={String(focus.y)} onChange={(e) => go({ ...focus, d: 1, y: Number(e.target.value) })} />
         </div>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Next month" onClick={() => go(addMonths(focus, 1))}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Next month" disabled={monthOutside(addMonths(focus, 1))} onClick={() => go(addMonths(focus, 1))}>
           <Icon path={CHEVRON_RIGHT} className="size-4" />
         </Button>
       </div>
@@ -122,6 +128,8 @@ function Calendar({ selected, min, max, isDisabled, onPick, onClose }: { selecte
         ))}
         {cells.map((d) => {
           const inMonth = d.m === focus.m;
+          // A day outside the range is left blank (the grid keeps its shape) when out-of-range days are hidden.
+          if (hideOutOfRange && !inRange(d, min, max)) return <span key={keyOf(d)} aria-hidden="true" className="date-day" />;
           const allowed = inRange(d, min, max) && !isDisabled?.(d);
           const chosen = sameDay(d, selected);
           return (
@@ -152,7 +160,7 @@ function Calendar({ selected, min, max, isDisabled, onPick, onClose }: { selecte
 
 export const DATE_WATERMARK = 'DD/MM/YYYY';
 
-export function DateInput({ value, onChange, format = 'dmy', min, max, isDateDisabled, clearable, onBlur, disabled, readOnly, required, error, id, ...rest }: DateInputProps) {
+export function DateInput({ value, onChange, format = 'dmy', min, max, isDateDisabled, hideOutOfRange, clearable, onBlur, disabled, readOnly, required, error, id, ...rest }: DateInputProps) {
   const autoId = useId();
   const inputId = id ?? `date-${autoId}`;
   const [open, setOpen] = useState(false);
@@ -267,7 +275,7 @@ export function DateInput({ value, onChange, format = 'dmy', min, max, isDateDis
         onBlur={leave}
         trailingAddon={picker}
       />
-      {open && <Calendar selected={selected} min={minDate} max={maxDate} isDisabled={isDateDisabled ? (d) => isDateDisabled(stored(d)) : undefined} onPick={pick} onClose={close} />}
+      {open && <Calendar selected={selected} min={minDate} max={maxDate} isDisabled={isDateDisabled ? (d) => isDateDisabled(stored(d)) : undefined} hideOutOfRange={hideOutOfRange} onPick={pick} onClose={close} />}
     </div>
   );
 }

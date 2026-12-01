@@ -8,9 +8,9 @@ const meta = {
   component: CustomerViewButton,
   parameters: {
     ...docsParameters({
-      purpose: 'The toggle that shares a screen section with the person across the counter: a button that, while sharing, reads "Showing to customer" and carries a "Visible to customer" tag with a pulsing dot.',
+      purpose: 'The toggle that shares a screen section with the person across the counter: a button that, while sharing, reads "Showing to customer" with a pulsing dot.',
       source: 'src/components/primitives/CustomerViewButton.tsx',
-      states: ['Not sharing (`viewOpen` false).', 'Sharing (`viewOpen` true): the tag and the pulsing dot show.'],
+      states: ['Not sharing (`viewOpen` false).', 'Sharing (`viewOpen` true): the label changes and the pulsing dot shows.'],
       events: ['`onToggle()` on click.'],
       accessibility: ['The tooltip states what the toggle does in each state.'],
     }),
