@@ -60,6 +60,7 @@ const NEAR_IDENTICAL_REVIEWED = {
   '#e3effd|#e6e9f5': '--tint-blue-bg and --tint-indigo-bg: a blue and an indigo tint, two different feature families',
   '#dcf3f1|#e3f4e6': '--tint-teal-bg and --tint-green-bg: teal and green tints (teal also marks the customer view)',
   '#212121|#21232b': '--color-field-text-filled (near-black text) and --charcoal-panel (a dark panel fill)',
+  '#007e91|#008090': '--color-field-border-focus (focus border) and --date-summary-fg (the chosen date and time read back in the date panel footer): the requested teal, a touch lighter than the focus teal',
   '#fff1d6|#fff8e1': '--tint-amber-bg (amber fill) and --warn-bg (the lighter warning notice fill)',
 };
 const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

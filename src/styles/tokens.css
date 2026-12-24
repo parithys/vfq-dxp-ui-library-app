@@ -178,6 +178,8 @@
   /* Label + border of the secondary (outlined) button. */
   /* Text links (inline links, linked table cells, "read more" links). */
   --link: #00778c; /* brand teal; 5.2:1 on white and 4.7:1 on the page tint. Text links are never red. */
+  /* The chosen date and time read back in the date panel's footer. */
+  --date-summary-fg: #008090;
   /* Default highlight: selected cards/rows, active options, text selection. */
   --highlight-bg: #ffd6d6;
   --field-card-selected-bg: var(--surface-warm);  /* the fill of every document upload section: a faint teal tint, lighter than the card hover wash */
@@ -636,6 +638,7 @@
      near-white #fef9f9, which would be a white card on a dark surface. */
   --field-card-selected: #ff4d4d;
   --link: #4fc8dc;
+  --date-summary-fg: #4fc8dc;
   --highlight-bg: var(--surface-warm);
   --field-card-selected-bg: var(--highlight-bg);
   --field-card-hover-bg: color-mix(in oklab, var(--bg), var(--link) 14%);

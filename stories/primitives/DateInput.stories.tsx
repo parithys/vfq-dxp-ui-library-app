@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { DateInput, compareYmd, parseDmy, parseIso } from '../../src';
+import { DateInput, DateTimeInput, compareYmd, parseDmy, parseIso } from '../../src';
 import { docsParameters } from '../_shared/docs';
 import { Row, SideBySide, Specimen } from '../_shared/layout';
 
@@ -252,6 +252,44 @@ export const AllStates: Story = {
       <Specimen label="Disabled"><Controlled label="Date" disabled initial="15/03/1990" /></Specimen>
       <Specimen label="Read-only"><Controlled label="Date" readOnly initial="15/03/1990" /></Specimen>
       <Specimen label="Error"><Controlled label="Date" error="Enter a real date." initial="31/02/2026" /></Specimen>
+    </Row>
+  ),
+};
+
+/** One field for a date and a time: typed as DD/MM/YYYY HH:mm or picked from the calendar, whose panel carries the time list. */
+function DateTimeControlled({ initial = '', ...args }: Omit<ComponentProps<typeof DateTimeInput>, 'value' | 'onChange'> & { initial?: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div style={{ maxWidth: 360, minHeight: 460 }}>
+      <DateTimeInput {...args} value={value} onChange={(e) => setValue(e.target.value)} />
+      <p className="caption-muted" data-testid="stored">{value || 'Not set'}</p>
+    </div>
+  );
+}
+
+export const DateAndTime: Story = {
+  name: 'Date and Time (one field)',
+  parameters: { docs: { description: { story: 'DateTimeInput replaces a date field with a separate time select. The stored value is "YYYY-MM-DD HH:mm" (24-hour), or "" until both parts are valid. Pick a day, then a time from the list in the same panel; or type DD/MM/YYYY HH:mm.' } } },
+  render: () => <DateTimeControlled label="Callback Date and Time" required />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const field = c.getByLabelText(/Callback Date and Time/);
+    await userEvent.type(field, '23/12/2026 14:30');
+    await waitFor(() => expect(c.getByTestId('stored')).toHaveTextContent('2026-12-23 14:30'));
+    await userEvent.clear(field);
+    await userEvent.type(field, '23/12/2026');
+    await expect(c.getByTestId('stored')).toHaveTextContent('Not set');
+  },
+};
+
+export const DateAndTimeStates: Story = {
+  render: () => (
+    <Row>
+      <Specimen label="Empty"><DateTimeControlled label="Date and Time" /></Specimen>
+      <Specimen label="Populated"><DateTimeControlled label="Date and Time" initial="2026-12-23 14:30" /></Specimen>
+      <Specimen label="Required"><DateTimeControlled label="Date and Time" required /></Specimen>
+      <Specimen label="Disabled"><DateTimeControlled label="Date and Time" disabled initial="2026-12-23 14:30" /></Specimen>
+      <Specimen label="Error"><DateTimeControlled label="Date and Time" error="Enter a date and time." /></Specimen>
     </Row>
   ),
 };

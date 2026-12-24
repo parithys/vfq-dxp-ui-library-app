@@ -105,3 +105,16 @@ test('no editable date uses a bare native date input or a plain text field label
   assert.match(input, /aria-label="Choose date"/, 'the calendar icon button is named');
   assert.match(input, /onChange=\{typeIn\}/, 'the date can be typed');
 });
+
+test('DateTimeInput shows a stored "YYYY-MM-DD HH:mm" as DD/MM/YYYY HH:mm and is one field with one calendar button', async () => {
+  const React = (await import('react')).default;
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DateTimeInput } = await load('/src/components/primitives/DateInput.tsx');
+  const out = renderToStaticMarkup(React.createElement(DateTimeInput, { label: 'Callback', value: '2026-12-23 14:30', onChange: () => {} }));
+  assert.match(out, /value="23\/12\/2026 14:30"/);
+  assert.match(out, /placeholder="DD\/MM\/YYYY HH:mm"/);
+  assert.equal((out.match(/<input/g) || []).length, 1, 'one input, not a date and a time');
+  assert.match(out, /aria-label="Choose date and time"/);
+  const empty = renderToStaticMarkup(React.createElement(DateTimeInput, { label: 'Callback', value: '', onChange: () => {} }));
+  assert.match(empty, /value=""/);
+});

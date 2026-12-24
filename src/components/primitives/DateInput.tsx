@@ -1,10 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ChangeEvent, ComponentProps, FocusEvent, KeyboardEvent } from 'react';
+import type { ChangeEvent, ComponentProps, FocusEvent, KeyboardEvent, ReactNode } from 'react';
 import { Button } from '../ui/button';
 import { Icon } from './Icon';
 import { Input } from './Input';
 import { Select } from './Select';
-import { CALENDAR_ICON, CHEVRON_LEFT, CHEVRON_RIGHT, CLEAR_ICON } from '../../assets/icons';
+import { CALENDAR_ICON, CHEVRON_LEFT, CHEVRON_RIGHT, CLEAR_ICON, CLOCK_ICON } from '../../assets/icons';
 import { popoverSide, visibleBand, type PopoverSide } from '../../lib/popoverPlacement';
 import {
   MONTH_NAMES, WEEKDAY_NAMES, addDays, addMonths, displayDate, inRange, monthGrid, parseDmy, parseIso, tidyDmy, toDmy, toIso, compareYmd,
@@ -48,13 +48,15 @@ const sameDay = (a: YmdParts, b?: YmdParts) => Boolean(b) && compareYmd(a, b as 
 const label = (d: YmdParts) => `${d.d} ${MONTH_NAMES[d.m - 1]} ${d.y}`;
 
 /** The month grid under the field: month and year choosers, the days (arrow keys move by day and week, Page Up / Down by month), and the days outside the range switched off. */
-function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onClose }: { selected?: YmdParts; min?: YmdParts; max?: YmdParts; isDisabled?: (d: YmdParts) => boolean; hideOutOfRange?: boolean; onPick: (d: YmdParts) => void; onClose: () => void }) {
+function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onClose, aside, title, footer }: { selected?: YmdParts; min?: YmdParts; max?: YmdParts; isDisabled?: (d: YmdParts) => boolean; hideOutOfRange?: boolean; onPick: (d: YmdParts) => void; onClose: () => void; aside?: ReactNode; title?: ReactNode; footer?: ReactNode }) {
   const today = todayParts();
   // Below the field when the calendar fits there, else above it (else the roomier side): measured against what can be seen - the viewport, a
   // scrolling container or drawer that clips it, and the action bar fixed over the bottom of the page. Decided before the first paint, so it
   // never flashes in the wrong place, and again if the window is resized while it is open.
   const panel = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<PopoverSide>('below');
+  // Right edges line up with the field's; a panel wider than the room to the field's left lines up with its left edge instead.
+  const [fromStart, setFromStart] = useState(false);
   useLayoutEffect(() => {
     const place = () => {
       const el = panel.current;
@@ -62,6 +64,7 @@ function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onCl
       if (!el || !field) return;
       const band = visibleBand(field);
       const r = field.getBoundingClientRect();
+      setFromStart(r.right - el.offsetWidth < 8);
       setSide(popoverSide({ above: r.top - band.top, below: band.bottom - r.bottom }, el.offsetHeight + 8));
     };
     place();
@@ -109,7 +112,11 @@ function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onCl
   const cells = monthGrid(focus.y, focus.m);
 
   return (
-    <div ref={panel} className={`date-panel ${side === 'above' ? 'date-panel-above' : ''}`} data-side={side} role="dialog" aria-label="Choose date" onKeyDown={onKey}>
+    <div ref={panel} className={`date-panel ${side === 'above' ? 'date-panel-above' : ''} ${aside ? 'date-panel-with-time' : ''} ${fromStart ? 'date-panel-start' : ''}`} data-side={side} role="dialog" aria-label="Choose date" onKeyDown={onKey}>
+      <div className="stack gap-3">
+      <div className="date-panel-top">
+      <div className="min-w-64 flex-1">
+      {title}
       <div className="row-between gap-1 mb-2">
         <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous month" disabled={monthOutside(addMonths(focus, -1))} onClick={() => go(addMonths(focus, -1))}>
           <Icon path={CHEVRON_LEFT} className="size-4" />
@@ -153,6 +160,18 @@ function Calendar({ selected, min, max, isDisabled, hideOutOfRange, onPick, onCl
             </button>
           );
         })}
+      </div>
+      {aside && (
+        <div className="date-legend">
+          <span className="row gap-1"><span className="date-legend-chosen" />Selected</span>
+          <span className="row gap-1"><span className="date-legend-today" />Today</span>
+          <span className="row gap-1"><span className="date-legend-outside" />Other month</span>
+        </div>
+      )}
+      </div>
+      {aside}
+      </div>
+      {footer}
       </div>
     </div>
   );
@@ -276,6 +295,227 @@ export function DateInput({ value, onChange, format = 'dmy', min, max, isDateDis
         trailingAddon={picker}
       />
       {open && <Calendar selected={selected} min={minDate} max={maxDate} isDisabled={isDateDisabled ? (d) => isDateDisabled(stored(d)) : undefined} hideOutOfRange={hideOutOfRange} onPick={pick} onClose={close} />}
+    </div>
+  );
+}
+
+export const DATE_TIME_WATERMARK = 'DD/MM/YYYY HH:mm';
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+/** Splits typed or stored text into its date and time parts: "23/12/2026 14:30" or "2026-12-23 14:30". */
+const splitStamp = (text: string): [string, string] => {
+  const [date = '', time = ''] = text.trim().split(/\s+/);
+  return [date, time];
+};
+
+const to12h = (time: string) => {
+  const h = Number(time.slice(0, 2));
+  return `${String(h % 12 === 0 ? 12 : h % 12).padStart(2, '0')}:${time.slice(3)} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+const HOURS_12 = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+
+/** The time chosen beside the calendar, hour (1-12), minute and AM/PM. The value is always 24-hour "HH:mm". */
+function TimeColumns({ time, step, onChange }: { time: string; step: number; onChange: (time: string) => void }) {
+  const valid = TIME_PATTERN.test(time);
+  const h24 = valid ? Number(time.slice(0, 2)) : undefined;
+  const minute = valid ? time.slice(3) : undefined;
+  const hour12 = h24 === undefined ? undefined : String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
+  const period = h24 === undefined ? undefined : h24 >= 12 ? 'PM' : 'AM';
+  const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => String(i * step).padStart(2, '0'));
+  if (minute && !minutes.includes(minute)) minutes.push(minute), minutes.sort();
+  // Until all three are chosen, the ones not yet chosen start at 12, 00 and AM.
+  const compose = (h: string, m: string, p: string) => {
+    const base = Number(h) % 12;
+    return `${String(p === 'PM' ? base + 12 : base).padStart(2, '0')}:${m}`;
+  };
+  const column = (label: string, items: string[], current: string | undefined, pick: (v: string) => void) => (
+    <div className="time-column" role="listbox" aria-label={label}>
+      <span className="date-weekday">{label}</span>
+      {items.map((v) => (
+        <button key={v} type="button" role="option" aria-selected={v === current} className={`time-option ${v === current ? 'date-day-chosen' : ''}`} onClick={() => pick(v)}>
+          {v}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="time-panel">
+      <div className="date-panel-title">
+        <Icon path={CLOCK_ICON} className="size-5 text-[var(--field-card-selected)]" />
+        Select time
+      </div>
+      <div className="time-columns">
+        {column('Hour', HOURS_12, hour12, (h) => onChange(compose(h, minute ?? '00', period ?? 'AM')))}
+        {column('Min', minutes, minute, (m) => onChange(compose(hour12 ?? '12', m, period ?? 'AM')))}
+        {column('AM/PM', ['AM', 'PM'], period, (p) => onChange(compose(hour12 ?? '12', minute ?? '00', p)))}
+      </div>
+    </div>
+  );
+}
+
+export interface DateTimeInputProps extends Omit<DateInputProps, 'value' | 'onChange' | 'format' | 'maxLength' | 'watermark'> {
+  /** The date and time as "YYYY-MM-DD HH:mm" (24-hour), or '' while what is typed is not yet a complete date and time. */
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  /** Minutes between the minutes the calendar's minute column offers. Any minute can still be typed. Default 15. */
+  minuteStep?: number;
+}
+
+/**
+ * One field for a date and a time: typed as DD/MM/YYYY HH:mm (24-hour), or picked from the calendar opened by the icon, which carries hour, minute and AM/PM columns beside the
+ * calendar. It replaces a date field with a separate time select wherever both are needed. `onChange` receives an event whose target.value is
+ * "YYYY-MM-DD HH:mm", or '' until both parts are valid. The time is mandatory: Apply stays disabled until a date and a time are both chosen.
+ */
+export function DateTimeInput({ value, onChange, min, max, isDateDisabled, hideOutOfRange, clearable, minuteStep = 15, onBlur, disabled, readOnly, required, error, id, ...rest }: DateTimeInputProps) {
+  const autoId = useId();
+  const inputId = id ?? `datetime-${autoId}`;
+  const [open, setOpen] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const minDate = parseIso(min);
+  const maxDate = parseIso(max);
+
+  const display = (stored: string) => {
+    const [d, t] = splitStamp(stored);
+    const date = parseIso(d);
+    return date ? `${toDmy(date)}${t ? ` ${t}` : ''}` : '';
+  };
+  const [typed, setTyped] = useState(() => display(value));
+  // What is chosen in the panel is held here and written to the field only by Apply; Cancel (or Escape, or a click away) leaves the field as it was.
+  const [pending, setPending] = useState<{ date?: YmdParts; time: string }>({ time: '' });
+
+  const [typedDay, typedTime] = splitStamp(typed);
+  const typedDate = parseDmy(tidyDmy(typedDay));
+  const typedStamp = typedDate && TIME_PATTERN.test(typedTime) ? `${toIso(typedDate)} ${typedTime}` : '';
+  // What is typed is kept while it agrees with the stored value; a value changed from outside (a reset, a restored draft) is shown instead.
+  const shown = typedStamp === (value ?? '') ? typed : display(value);
+  const [shownDay, shownTime] = splitStamp(shown);
+  const entered = parseDmy(tidyDmy(shownDay));
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+
+  const commit = (text: string) => {
+    setTyped(text);
+    const [d, t] = splitStamp(text);
+    const date = parseDmy(tidyDmy(d));
+    onChange(synth(date && TIME_PATTERN.test(t) ? `${toIso(date)} ${t}` : ''));
+  };
+  const typeIn = (e: ChangeEvent<HTMLInputElement>) => commit(e.target.value.replace(/[^\d/.\-:\s]/g, ''));
+  const leave = (e: FocusEvent<HTMLInputElement>) => {
+    setTouched(true);
+    onBlur?.(e);
+    const [d, t] = splitStamp(typed);
+    if (d) setTyped(`${tidyDmy(d)}${t ? ` ${t}` : ''}`);
+  };
+  const openPanel = () => {
+    setPending({ date: entered, time: TIME_PATTERN.test(shownTime) ? shownTime : '' });
+    setOpen(true);
+  };
+  const apply = () => {
+    // The time is mandatory: both the date and the time must be chosen to apply.
+    if (!pending.date || !TIME_PATTERN.test(pending.time)) return;
+    commit(`${toDmy(pending.date)} ${pending.time}`);
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  const summary = pending.date
+    ? `${new Date(pending.date.y, pending.date.m - 1, pending.date.d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}${
+        TIME_PATTERN.test(pending.time) ? ` at ${to12h(pending.time)}` : ''
+      }`
+    : 'Choose a date and a time';
+  const clear = () => {
+    commit('');
+    field.current?.focus();
+  };
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+
+  const stored = (d: YmdParts) => toIso(d);
+  const problem = ((): string | undefined => {
+    if (disabled || readOnly) return undefined;
+    if (!shown.trim()) return required && touched ? 'Enter the date and time.' : undefined;
+    if (!entered) return touched || shown.length >= 10 ? 'Enter a valid date.' : undefined;
+    if (minDate && compareYmd(entered, minDate) < 0) return `Enter a date on or after ${toDmy(minDate)}.`;
+    if (maxDate && compareYmd(entered, maxDate) > 0) return `Enter a date on or before ${toDmy(maxDate)}.`;
+    if (isDateDisabled?.(stored(entered))) return 'This date is not available.';
+    if (!TIME_PATTERN.test(shownTime)) return touched || shown.length >= 16 ? 'Enter a time as HH:mm (24-hour).' : undefined;
+    return undefined;
+  })();
+  const canClear = (clearable ?? !required) && !disabled && !readOnly && shown !== '';
+
+  const picker = (
+    <span className="row gap-1">
+      {canClear && (
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Clear date and time" onClick={clear}>
+          <Icon path={CLEAR_ICON} className="size-4" />
+        </Button>
+      )}
+      <Button ref={trigger} type="button" variant="ghost" size="icon-sm" aria-label="Choose date and time" aria-haspopup="dialog" aria-expanded={open} disabled={disabled || readOnly} onClick={() => (open ? setOpen(false) : openPanel())}>
+        <Icon path={CALENDAR_ICON} className="size-5" />
+      </Button>
+    </span>
+  );
+
+  return (
+    <div ref={wrap} className="relative">
+      <Input
+        {...rest}
+        ref={field}
+        id={inputId}
+        value={shown}
+        required={required}
+        error={error ?? problem}
+        watermark={DATE_TIME_WATERMARK}
+        inputMode="numeric"
+        maxLength={16}
+        disabled={disabled}
+        readOnly={readOnly}
+        onChange={typeIn}
+        onBlur={leave}
+        trailingAddon={picker}
+      />
+      {open && (
+        <Calendar
+          selected={pending.date}
+          min={minDate}
+          max={maxDate}
+          isDisabled={isDateDisabled ? (d) => isDateDisabled(stored(d)) : undefined}
+          hideOutOfRange={hideOutOfRange}
+          onPick={(d) => setPending((p) => ({ ...p, date: d }))}
+          onClose={close}
+          title={
+            <div className="date-panel-title mb-2">
+              <Icon path={CALENDAR_ICON} className="size-5 text-[var(--field-card-selected)]" />
+              Select date
+            </div>
+          }
+          aside={<TimeColumns time={pending.time} step={minuteStep} onChange={(time) => setPending((p) => ({ ...p, time }))} />}
+          footer={
+            <div className="date-panel-footer">
+              <span className="date-panel-summary">{summary}</span>
+              <span className="row gap-2">
+                <Button type="button" variant="secondary" size="sm" onClick={close}>
+                  Cancel
+                </Button>
+                <Button type="button" size="sm" disabled={!pending.date || !TIME_PATTERN.test(pending.time)} onClick={apply}>
+                  Apply
+                </Button>
+              </span>
+            </div>
+          }
+        />
+      )}
     </div>
   );
 }

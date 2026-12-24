@@ -775,6 +775,53 @@
   .date-panel-above {
     @apply top-auto bottom-full mt-0 mb-1;
   }
+  /* With a time beside it, the panel is wider: the calendar and the time side by side, the summary with Cancel and Apply under them. */
+  .date-panel-start {
+    @apply right-auto left-0;
+  }
+  .date-panel-with-time {
+    @apply w-[36rem] p-5;
+  }
+  .date-panel-with-time .date-day {
+    @apply h-9;
+  }
+  .date-panel-top {
+    @apply flex gap-6;
+  }
+  .date-panel-title {
+    @apply flex items-center gap-2 text-[length:var(--fs-body)] font-semibold text-fg;
+  }
+  .time-panel {
+    @apply relative flex w-[13.1rem] shrink-0 flex-col border-l border-border-soft pl-6;
+  }
+  /* The time panel is as tall as the calendar beside it, never taller: the columns are laid over the room under the title (with space above them) and scroll inside it. */
+  .time-columns {
+    @apply absolute bottom-0 left-6 right-0 top-10 flex gap-2;
+  }
+  .time-column {
+    @apply flex w-14 flex-col gap-1 overflow-y-auto;
+  }
+  .time-option {
+    @apply h-8 shrink-0 rounded-[var(--radius-sm)] text-center text-[length:var(--fs-caption)] text-fg transition-colors hover:bg-[var(--field-card-hover-bg)] focus:outline-none focus-visible:shadow-[var(--focus-ring)];
+  }
+  .date-legend {
+    @apply mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[length:var(--fs-caption)] text-muted;
+  }
+  .date-legend-chosen {
+    @apply size-3 rounded-sm bg-[var(--field-card-selected)];
+  }
+  .date-legend-today {
+    @apply size-3 rounded-sm border border-[var(--field-card-selected)];
+  }
+  .date-legend-outside {
+    @apply size-3 rounded-sm bg-border-soft;
+  }
+  .date-panel-footer {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4;
+  }
+  .date-panel-summary {
+    @apply rounded-[var(--radius-sm)] bg-[var(--field-card-hover-bg)] px-3 py-2 text-[length:var(--fs-caption)] font-semibold text-[var(--date-summary-fg)];
+  }
   .date-grid {
     @apply grid grid-cols-7 gap-1;
   }

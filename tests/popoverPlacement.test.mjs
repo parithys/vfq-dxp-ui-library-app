@@ -27,7 +27,7 @@ test('the date field\'s calendar is placed by that rule, measured against the vi
   assert.match(src, /useLayoutEffect\(\(\) => \{\s*const place = /, 'measured before the first paint');
   assert.match(src, /visibleBand\(field\)/);
   assert.match(src, /popoverSide\(\{ above: r\.top - band\.top, below: band\.bottom - r\.bottom \}/);
-  assert.match(src, /className=\{`date-panel \$\{side === 'above' \? 'date-panel-above' : ''\}`\}/);
+  assert.match(src, /className=\{`date-panel \$\{side === 'above' \? 'date-panel-above' : ''\}/);
   const css = fs.readFileSync('src/styles/components.css', 'utf8');
   assert.match(css, /\.date-panel-above \{\s*@apply top-auto bottom-full mt-0 mb-1;/);
   // The fixed action bar over the page bottom is counted as no room.
