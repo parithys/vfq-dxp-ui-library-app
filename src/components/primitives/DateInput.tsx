@@ -322,7 +322,10 @@ function TimeColumns({ time, step, onChange }: { time: string; step: number; onC
   const hour12 = h24 === undefined ? undefined : String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
   const period = h24 === undefined ? undefined : h24 >= 12 ? 'PM' : 'AM';
   const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => String(i * step).padStart(2, '0'));
-  if (minute && !minutes.includes(minute)) minutes.push(minute), minutes.sort();
+  if (minute && !minutes.includes(minute)) {
+    minutes.push(minute);
+    minutes.sort();
+  }
   // Until all three are chosen, the ones not yet chosen start at 12, 00 and AM.
   const compose = (h: string, m: string, p: string) => {
     const base = Number(h) % 12;
