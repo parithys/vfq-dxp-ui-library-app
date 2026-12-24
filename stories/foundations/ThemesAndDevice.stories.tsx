@@ -117,7 +117,7 @@ const meta = {
     ...docsParameters({
       purpose: 'How the one set of components adapts to the light and dark themes and to the Web and Tablet devices, using the toolbar Theme and Device globals.',
       source: 'src/styles/tokens.css (:root.dark, [data-device=\'tablet\']), src/lib/deviceType.ts',
-      devices: ['Web: pointer device, default tokens. Tablet: a touch device (or `?device=tablet` / the toolbar Device switch); `data-device="tablet"` is set on <html> and control heights grow.', 'Changing Device reloads the preview, because the app reads the device once per page.'],
+      devices: ['Web: pointer device, default tokens. Tablet: a touch device (or `?device=tablet` / the toolbar Device switch); `data-device="tablet"` is set on `<html>` and control heights grow.', 'Changing Device reloads the preview, because the app reads the device once per page.'],
     }),
   },
 } satisfies Meta;

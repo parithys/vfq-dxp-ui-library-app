@@ -96,7 +96,8 @@ export const CheckboxAndRadioItems: Story = {
     const dense = await screen.findByRole('menuitemcheckbox', { name: 'Dense rows' });
     await expect(dense).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(dense);
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'View' }));
+    // While the menu closes, the page behind it is still hidden from assistive technology: wait for the trigger to be reachable again.
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'View' }));
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Sort by date' }));
   },
 };
