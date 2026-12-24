@@ -16,7 +16,8 @@ const stories = () => storyFiles().filter((f) => /\.stories\.tsx$/.test(f));
 
 test('Storybook is configured: scripts, dev dependencies, framework, docs and a11y addons, Tailwind v4', () => {
   const pkg = JSON.parse(read('package.json'));
-  for (const s of ['storybook', 'build-storybook']) assert.ok(pkg.scripts[s], `script ${s}`);
+  for (const s of ['storybook', 'build-storybook', 'test-storybook']) assert.ok(pkg.scripts[s], `script ${s}`);
+  assert.match(read('.github/workflows/ci.yml'), /run: npm run test-storybook/, 'CI runs the interaction checks');
   for (const d of ['storybook', '@storybook/react-vite', '@storybook/addon-docs', '@storybook/addon-a11y', '@tailwindcss/vite']) assert.ok(pkg.devDependencies[d], `devDependency ${d}`);
   assert.ok(!Object.keys(pkg.dependencies ?? {}).some((d) => /storybook/.test(d)), 'no Storybook package is a runtime dependency');
   for (const f of ['.storybook/main.ts', '.storybook/preview.tsx', '.storybook/manager.ts', '.storybook/storybook.css', 'stories/CONVENTIONS.md', 'stories/README.md']) assert.ok(fs.existsSync(path.join(ROOT, f)), f);

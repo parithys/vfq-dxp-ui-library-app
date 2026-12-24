@@ -71,6 +71,7 @@ npm run storybook        # component catalogue on http://localhost:6006 (SB_PORT
 npm run build            # dist/index.js (ESM), dist/index.cjs, dist/*.d.ts, dist/styles.css, dist/css/*
 npm run typecheck && npm run lint && npm test
 npm run build-storybook
+npm run test-storybook   # after build-storybook: every story's interaction check and every docs page, in the installed Chrome
 ```
 
 ### Add a component
@@ -80,7 +81,7 @@ npm run build-storybook
 3. Export it from `src/index.ts`.
 4. Add a story in `stories/` covering its variants, sizes and states (default, hover, focus, disabled, error, loading) with `tags: ['autodocs']`.
 5. Add a test in `tests/` when it carries a rule.
-6. `npm run typecheck && npm run lint && npm test && npm run build && npm run build-storybook`.
+6. `npm run typecheck && npm run lint && npm test && npm run build && npm run build-storybook && npm run test-storybook`.
 
 ### Add a shadcn/ui component
 
@@ -134,7 +135,7 @@ If you do link it, alias `react` and `react-dom` to the application's copy (bund
 Semantic versioning. Releases are published to GitHub Packages (`@vfq-it-stack/dxp-ui`) by the `Release` workflow when a `v<version>` tag is pushed. Update `CHANGELOG.md`, then:
 
 ```bash
-npm run typecheck && npx oxlint --deny-warnings && npm test && npm run build && npm run build-storybook
+npm run typecheck && npx oxlint --deny-warnings && npm test && npm run build && npm run build-storybook && npm run test-storybook
 git add -A && git commit -m "Release <version>"
 npm version <patch|minor|major>                              # bumps package.json and creates the tag v<version>
 git push origin main --follow-tags                           # the tag triggers .github/workflows/release.yml

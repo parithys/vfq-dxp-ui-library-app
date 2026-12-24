@@ -9,6 +9,7 @@ application does. Nothing is copied or restyled for Storybook. Application patte
 ```bash
 npm run storybook          # dev server on http://localhost:6006 (SB_PORT=... to change)
 npm run build-storybook    # static build into storybook-static/ (git-ignored)
+npm run test-storybook     # after the build: runs every story's interaction check and opens every docs page (needs Chrome)
 npm run typecheck          # tsc over src and stories
 npm run lint               # oxlint
 npm test                   # includes tests/storybook*.test.mjs (config and coverage guards)

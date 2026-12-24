@@ -1,6 +1,6 @@
 name: CI
 
-# The library builds and is checked on its own: type-check, lint, tests, the package build, the Storybook build, and the packed tarball
+# The library builds and is checked on its own: type-check, lint, tests, the package build, the Storybook build and its interaction checks, and the packed tarball
 # (uploaded as an artifact, so an application can be tested against this exact build before it is published).
 
 on:
@@ -47,6 +47,10 @@ jobs:
 
       - name: Build Storybook
         run: npm run build-storybook
+
+      # Every story renders and its interaction check passes, every docs page opens (in the runner's own Chrome).
+      - name: Test Storybook
+        run: npm run test-storybook
 
       - name: Pack
         id: pack
