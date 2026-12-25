@@ -7,7 +7,7 @@ The **DXP UI library**: the Vodafone Qatar DXP design system as an npm package. 
 | Area | Content |
 |---|---|
 | `components/ui` | The shadcn/ui base components: `Button`, `Card`, `Checkbox`, `Dialog`, `DropdownMenu`, `Label`, plus `BaseInput`, `BaseTabs`, `BaseTextarea` (the shadcn controls, named `Base*` because the field composites below take the plain names). |
-| `components/primitives` | Field composites and UI primitives: `Input`, `Textarea`, `Select` (searchable), `DateInput`, `PhoneNumberInput`, `SignaturePad`, `DataTable`, `Modal`, `Drawer`, `Tooltip`, `Tabs`, `Badge`, `Switch`, `Radio`, `Pager`, `Pagination`, `EmptyState`, `ChoiceCards`, `Spinner`, ... |
+| `components/primitives` | Field composites and UI primitives: `Input`, `Textarea`, `Select` (searchable), `DateInput`, `DateTimeInput`, `PhoneNumberInput`, `SignaturePad`, `DataTable`, `Modal`, `Drawer`, `Tooltip`, `Tabs`, `Badge`, `Switch`, `Radio`, `Pager`, `Pagination`, `EmptyState`, `ChoiceCards`, `Spinner`, ... |
 | `lib`, `hooks` | `cn`, date helpers (`dateField`), device and input-modality detection, popover placement, `LinkProvider`, `useMinWidth`, `useEnterToSubmit`, `useSearchListNav`. |
 | `assets/icons` | Every SVG icon path (navigation, actions, status, objects). |
 | Styles | `tokens.css` (colours, type, spacing, radius, shadows as CSS variables, light and dark), `preset.css` (Tailwind v4 theme mapping and global base), `components.css` (the semantic classes: `.btn .btn-primary`, `.card`, `.badge-success`, `.form-control`, ...), the Tooltip pack. |
@@ -100,7 +100,7 @@ Never pass `--overwrite` (`ui:add` refuses it): the committed components are the
 The library is the single source of truth for reusable UI and its Storybook; an application keeps none. To see a change in the application as you make it:
 
 ```bash
-npm run dev:app                  # watches src/, rebuilds, copies dist into ../prototype/node_modules/dxp-ui/dist
+npm run dev:app                  # watches src/, rebuilds, copies dist into ../vfq-dxp-ux-app/node_modules/@vfq-it-stack/dxp-ui/dist
 npm run dev:app -- ../other-app  # another application (or DXP_APP=../other-app)
 npm run dev:app -- --once        # one build and copy
 ```
