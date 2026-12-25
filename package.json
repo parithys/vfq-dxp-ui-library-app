@@ -9,7 +9,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/VFQ-IT-Stack/dxp-ui-library-app.git"
+    "url": "git+https://github.com/parithys/vfq-dxp-ui-library-app.git"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
