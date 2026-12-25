@@ -4,8 +4,23 @@
     {
       "name": "storybook",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "storybook", "--", "--no-open", "--ci"],
+      "runtimeArgs": [
+        "run",
+        "storybook",
+        "--",
+        "--no-open",
+        "--ci"
+      ],
       "port": 6006
+    },
+    {
+      "name": "ux-app",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd ../vfq-dxp-ux-app && exec node scripts/run-next.mjs dev"
+      ],
+      "port": 5181
     }
   ]
 }
